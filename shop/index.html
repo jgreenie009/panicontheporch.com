@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop NYE '26 — Panic on the Porch</title>
-<meta name="description" content="Pre-order the Panic on the Porch NYE '26 pocket tee — $35. Campaign ends Wednesday, December 2nd, 2026 at 11:59 pm EST.">
+<meta name="description" content="Pre-order the Panic on the Porch NYE '26 pocket tee — $35. Campaign ends Tuesday, January 5th, 2027 at 11:59 pm EST.">
 <meta property="og:title" content="Shop NYE '26 — Panic on the Porch">
-<meta property="og:description" content="Pre-order the Panic on the Porch NYE '26 pocket tee — $35. Campaign ends Wednesday, December 2nd, 2026 at 11:59 pm EST.">
+<meta property="og:description" content="Pre-order the Panic on the Porch NYE '26 pocket tee — $35. Campaign ends Tuesday, January 5th, 2027 at 11:59 pm EST.">
 <meta property="og:image" content="https://cdn.shopify.com/s/files/1/1876/9703/files/v3-mockup.jpg?v=1795113605&width=1200">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪑</text></svg>">
@@ -212,7 +212,7 @@
       </div>
       <div class="pop-row">
         <dt>Campaign ends</dt>
-        <dd>Wednesday, December 2nd, 2026 at 11:59 pm EST</dd>
+        <dd>Tuesday, January 5th, 2027 at 11:59 pm EST</dd>
       </div>
       <div class="pop-row">
         <dt>Delivery</dt>
@@ -228,6 +228,8 @@
       if (!root) return;
       var SHOP = 'https://shop.loud.global';
       var PRICE = 35;
+      var CLOSE_AT = new Date('2027-01-06T00:00:00-05:00').getTime();
+      function closed() { return Date.now() >= CLOSE_AT; }
       var KEY = 'potp-nye26-order';
       var ORDER = ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
       var variant = null, size = '', qty = 1, bag = {};
@@ -257,6 +259,17 @@
 
       function render() {
         var n = count();
+        if (closed()) {
+          pills.forEach(function (p) { p.disabled = true; });
+          root.querySelectorAll('.pop-qty button').forEach(function (b) { b.disabled = true; });
+          add.disabled = true;
+          add.textContent = 'Pre-orders closed';
+          list.hidden = true;
+          cta.hidden = true;
+          cta.disabled = true;
+          hint.textContent = 'This pre-order campaign has ended. Thank you for your support!';
+          return;
+        }
         root.classList.toggle('has-items', n > 0);
         picked.textContent = size || 'Select a size';
         add.disabled = !variant;
@@ -294,7 +307,7 @@
       });
 
       add.addEventListener('click', function () {
-        if (!variant) return;
+        if (closed() || !variant) { render(); return; }
         bag[size] = Math.min(20, (bag[size] || 0) + qty);
         save();
         variant = null; size = ''; qty = 1; qtyOut.textContent = 1;
@@ -309,6 +322,7 @@
       });
 
       cta.addEventListener('click', function () {
+        if (closed()) { render(); return; }
         var items = [];
         ORDER.forEach(function (s) { if (bag[s] && ids[s]) items.push(ids[s] + ':' + bag[s]); });
         if (!items.length) return;
@@ -319,6 +333,7 @@
 
       window.addEventListener('pageshow', function (e) { if (e.persisted) { save(); render(); } });
       render();
+      if (!closed()) setTimeout(render, Math.max(0, CLOSE_AT - Date.now()));
     })();
   </script>
 </div>
